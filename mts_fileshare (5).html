@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTS Paintworks — File Share</title>
+<style>
+/* ========== RESET ========== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ========== WIN95 THEME ========== */
+body.theme-win95 {
+  --bg-page:  #008080;
+  --bg-win:   #d4d0c8;
+  --bg-win2:  #c0c0c0;
+  --bg-input: #ffffff;
+  --c-dark:   #808080;
+  --c-darker: #404040;
+  --c-light:  #ffffff;
+  --c-black:  #000000;
+  --c-title:  #000080;
+  --c-text:   #000000;
+  --c-text2:  #444444;
+  --c-dis:    #808080;
+  --c-red:    #800000;
+  --c-green:  #006400;
+  --c-sel:    #000080;
+  --c-selt:   #ffffff;
+  --c-warn:   #ffffc8;
+  --r-win:    0px;
+  --r-btn:    0px;
+  --r-inp:    0px;
+  --bdr-win:  2px solid; border-color-win: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  --shadow-win: 3px 3px 0 #000;
+  --shadow-btn: 1px 1px 0 #000;
+  --font: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif;
+  --fsize: 11px;
+}
+
+/* ========== MODERN THEME ========== */
+body.theme-modern {
+  --bg-page:  #0d0f14;
+  --bg-win:   #14171e;
+  --bg-win2:  #1c2030;
+  --bg-input: #0d0f14;
+  --c-dark:   rgba(255,255,255,0.13);
+  --c-darker: rgba(255,255,255,0.07);
+  --c-light:  rgba(255,255,255,0.07);
+  --c-black:  transparent;
+  --c-title:  #3b82f6;
+  --c-text:   #e8eaf0;
+  --c-text2:  #8892a4;
+  --c-dis:    #525c6e;
+  --c-red:    #ef4444;
+  --c-green:  #22c55e;
+  --c-sel:    #3b82f6;
+  --c-selt:   #ffffff;
+  --c-warn:   rgba(245,158,11,0.15);
+  --r-win:    12px;
+  --r-btn:    8px;
+  --r-inp:    6px;
+  --shadow-win: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-btn: 0 2px 8px rgba(59,130,246,0.3);
+  --font: "Segoe UI", system-ui, sans-serif;
+  --fsize: 13px;
+}
+
+body {
+  background: var(--bg-page);
+  font-family: var(--font);
+  font-size: var(--fsize);
+  color: var(--c-text);
+  min-height: 100vh;
+  padding: 10px;
+  transition: background .3s;
+}
+
+/* ========== WINDOW ========== */
+.window {
+  background: var(--bg-win);
+  border: 2px solid var(--c-dark);
+  border-radius: var(--r-win);
+  max-width: 900px; margin: 0 auto;
+  box-shadow: var(--shadow-win);
+  overflow: hidden;
+}
+
+body.theme-win95 .window {
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+}
+
+/* ========== TITLEBAR ========== */
+.titlebar {
+  padding: 3px 4px 3px 6px;
+  display: flex; align-items: center; gap: 6px; user-select: none;
+}
+body.theme-win95 .titlebar { background: #000080; }
+body.theme-modern .titlebar { background: linear-gradient(90deg, #1e3a8a, #1e40af); padding: 8px 12px; }
+
+.tb-ico { font-size: 13px; }
+.tb-text { flex: 1; font-size: var(--fsize); font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.theme-modern .tb-text { font-size: 14px; }
+.tb-btns { display: flex; gap: 2px; }
+.tb-sm {
+  width: 16px; height: 14px; background: var(--bg-win);
+  border: 1px solid; border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  font-size: 9px; font-weight: bold; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-text); box-shadow: 1px 1px 0 var(--c-black); line-height: 1;
+}
+.tb-sm:active { border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark); box-shadow: none; }
+body.theme-modern .tb-sm { border-radius: 4px; width: 20px; height: 20px; font-size: 11px; border-color: rgba(255,255,255,0.2); box-shadow: none; background: rgba(255,255,255,0.1); color: #fff; }
+
+/* ========== MENUBAR ========== */
+.menubar {
+  background: var(--bg-win);
+  border-bottom: 1px solid var(--c-dark);
+  padding: 2px 4px; display: flex; position: relative; z-index: 200;
+}
+.mi {
+  padding: 2px 8px; font-size: var(--fsize); cursor: pointer;
+  color: var(--c-text); position: relative; user-select: none;
+}
+.mi:hover, .mi.open { background: var(--c-sel); color: var(--c-selt); }
+body.theme-modern .mi { padding: 4px 12px; border-radius: 4px; }
+
+/* DROPDOWN */
+.dropdown {
+  display: none; position: absolute; top: 100%; left: 0;
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 3px 3px 0 var(--c-black);
+  min-width: 180px; z-index: 999; padding: 2px 0;
+}
+body.theme-modern .dropdown {
+  border: 1px solid var(--c-dark); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5); padding: 4px 0;
+  border-color: rgba(255,255,255,0.13);
+}
+.mi.open .dropdown { display: block; }
+.di {
+  padding: 4px 20px 4px 24px; font-size: var(--fsize); cursor: pointer;
+  color: var(--c-text); white-space: nowrap; position: relative;
+}
+.di:hover { background: var(--c-sel); color: var(--c-selt); }
+body.theme-modern .di { padding: 6px 16px; border-radius: 4px; margin: 0 4px; }
+.di.sep { border-top: 1px solid var(--c-dark); margin: 3px 0; padding: 0; height: 0; cursor: default; }
+.di.sep:hover { background: none; }
+.di.disabled { color: var(--c-dis); cursor: default; }
+.di.disabled:hover { background: none; color: var(--c-dis); }
+.di .check { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; }
+body.theme-modern .di .check { left: 2px; }
+
+/* ========== TOOLBAR ========== */
+.toolbar {
+  background: var(--bg-win); border-bottom: 1px solid var(--c-dark);
+  padding: 3px 6px; display: flex; align-items: center; gap: 2px;
+}
+body.theme-modern .toolbar { padding: 6px 12px; gap: 4px; }
+.tsep { width: 1px; height: 22px; background: var(--c-dark); margin: 0 4px; box-shadow: 1px 0 0 var(--c-light); }
+
+.tbtn {
+  background: var(--bg-win); border: 1px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  font-family: var(--font); font-size: var(--fsize); font-weight: bold;
+  cursor: pointer; padding: 2px 10px; height: 22px; color: var(--c-text);
+  box-shadow: 1px 1px 0 var(--c-black);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.tbtn:active, .tbtn.active {
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: none; background: var(--bg-win2);
+}
+body.theme-modern .tbtn {
+  border: 1px solid var(--c-dark); border-radius: var(--r-btn); height: 28px; padding: 0 14px;
+  box-shadow: none; background: var(--bg-win2);
+}
+body.theme-modern .tbtn.active { background: var(--c-sel); color: #fff; border-color: var(--c-sel); }
+
+/* ========== CONTENT ========== */
+.wcontent { padding: 8px; background: var(--bg-win); }
+body.theme-modern .wcontent { padding: 12px; }
+
+/* ========== GROUPBOX ========== */
+.gb {
+  border: 1px solid var(--c-dark); margin-bottom: 8px;
+  padding: 14px 8px 8px; position: relative;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+}
+body.theme-modern .gb {
+  border: 1px solid var(--c-dark); border-radius: var(--r-win);
+  padding: 16px 12px 12px; margin-bottom: 12px;
+  border-color: var(--c-dark);
+}
+.gb-title {
+  position: absolute; top: -7px; left: 8px;
+  background: var(--bg-win); padding: 0 4px;
+  font-size: var(--fsize); font-weight: bold; color: var(--c-text);
+}
+body.theme-modern .gb-title { top: -9px; font-size: 11px; color: var(--c-text2); text-transform: uppercase; letter-spacing: .06em; }
+
+/* ========== ROWS / LABELS ========== */
+.row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.row.top { align-items: flex-start; }
+.lbl { font-size: var(--fsize); white-space: nowrap; min-width: 118px; flex-shrink: 0; color: var(--c-text); }
+.lbl.req::after { content: ' *'; color: var(--c-red); }
+
+/* ========== INPUTS ========== */
+.wi {
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  font-family: var(--font); font-size: var(--fsize); color: var(--c-text);
+  padding: 2px 4px; height: 20px; outline: none; border-radius: var(--r-inp);
+}
+.wi:focus { outline: 1px dotted var(--c-text); outline-offset: -3px; }
+body.theme-modern .wi { border: 1px solid var(--c-dark); height: 32px; padding: 6px 10px; box-shadow: none; border-radius: var(--r-inp); }
+body.theme-modern .wi:focus { border-color: var(--c-title); outline: none; box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+
+.wta {
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  font-family: var(--font); font-size: var(--fsize); color: var(--c-text);
+  padding: 3px 4px; resize: vertical; min-height: 52px; width: 100%; outline: none;
+  border-radius: var(--r-inp);
+}
+.wta:focus { outline: 1px dotted var(--c-text); }
+body.theme-modern .wta { border: 1px solid var(--c-dark); padding: 8px; box-shadow: none; }
+body.theme-modern .wta:focus { border-color: var(--c-title); outline: none; }
+
+.wsel {
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  font-family: var(--font); font-size: var(--fsize); color: var(--c-text);
+  padding: 2px 20px 2px 4px; height: 20px; cursor: pointer;
+  appearance: none; outline: none; border-radius: var(--r-inp);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M0 3h12L6 9z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 3px center;
+}
+.wsel:focus { outline: 1px dotted var(--c-text); }
+body.theme-modern .wsel {
+  border: 1px solid var(--c-dark); height: 32px; padding: 0 28px 0 10px; box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9' fill='%238892a4'%3E%3Cpath d='M0 3h12L6 9z'/%3E%3C/svg%3E");
+}
+
+/* ========== BUTTONS ========== */
+.wbtn {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: var(--shadow-btn);
+  font-family: var(--font); font-size: var(--fsize); font-weight: bold;
+  cursor: pointer; padding: 3px 14px; min-width: 75px; height: 23px; color: var(--c-text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  white-space: nowrap; border-radius: var(--r-btn);
+}
+.wbtn:active { border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark); box-shadow: none; padding: 4px 13px 2px 15px; }
+.wbtn.def { outline: 2px solid var(--c-text); outline-offset: -5px; }
+body.theme-modern .wbtn {
+  background: var(--bg-win2); border: 1px solid var(--c-dark);
+  box-shadow: none; height: 32px; padding: 0 16px;
+}
+body.theme-modern .wbtn:active { padding: 0 16px; box-shadow: none; }
+body.theme-modern .wbtn.def { background: var(--c-title); color: #fff; border-color: var(--c-title); outline: none; box-shadow: var(--shadow-btn); }
+
+/* ========== DROPZONE ========== */
+.dz {
+  border: 2px dashed var(--c-dark); background: var(--bg-input);
+  padding: 18px; text-align: center;
+  cursor: pointer; position: relative; overflow: hidden;
+  box-shadow: inset 1px 1px 0 var(--c-darker); border-radius: var(--r-inp);
+}
+.dz.over { background: #cce8ff; border-color: var(--c-title); }
+body.theme-modern .dz.over { background: rgba(59,130,246,0.1); }
+.dz input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dz .dico { font-size: 28px; display: block; margin-bottom: 5px; }
+body.theme-win95.noemo .dz .dico { display: none; }
+
+/* ========== FILE PREVIEW ========== */
+.fpreview {
+  display: none; align-items: center; gap: 8px;
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  padding: 4px 6px; margin-top: 4px; border-radius: var(--r-inp);
+}
+.fpreview.show { display: flex; }
+body.theme-modern .fpreview { border: 1px solid var(--c-dark); box-shadow: none; }
+.fthumb { width: 40px; height: 40px; object-fit: cover; border: 1px solid var(--c-dark); flex-shrink: 0; }
+.finfo { flex: 1; min-width: 0; }
+.finfo .fn { font-size: var(--fsize); font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-text); }
+.finfo .fs { font-size: 10px; color: var(--c-text2); }
+.fremove {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 1px 1px 0 var(--c-black); cursor: pointer; font-size: 10px; font-weight: bold;
+  width: 19px; height: 19px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: var(--c-text); border-radius: var(--r-btn);
+}
+.fremove:active { border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark); box-shadow: none; }
+
+/* ========== PATH BOX ========== */
+.pathbox {
+  background: var(--bg-win2); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  padding: 3px 6px; font-family: "Courier New", monospace; font-size: var(--fsize);
+  color: var(--c-text); border-radius: var(--r-inp);
+}
+body.theme-modern .pathbox { border: 1px solid var(--c-dark); box-shadow: none; padding: 6px 10px; background: var(--bg-input); }
+.pathbox .pv { color: var(--c-title); font-weight: bold; }
+.pnote { font-size: 10px; color: var(--c-dis); margin-top: 2px; }
+
+/* ========== AVATAR ========== */
+.avar {
+  width: 48px; height: 48px; border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  background: var(--bg-win2); display: flex; align-items: center; justify-content: center;
+  overflow: hidden; flex-shrink: 0; font-size: 22px; border-radius: var(--r-inp);
+}
+.avar img { width: 100%; height: 100%; object-fit: cover; display: none; }
+body.theme-modern .avar { border-radius: 50%; border: 2px solid var(--c-dark); box-shadow: none; }
+.avbtn {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 1px 1px 0 var(--c-black);
+  font-family: var(--font); font-size: var(--fsize);
+  padding: 2px 10px; height: 22px; cursor: pointer;
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; color: var(--c-text);
+  border-radius: var(--r-btn);
+}
+.avbtn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.avbtn:active { border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark); box-shadow: none; }
+
+/* ========== SIZE ========== */
+.szgrp { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.szopt { display: flex; align-items: center; gap: 3px; cursor: pointer; font-size: var(--fsize); color: var(--c-text); }
+.szopt input { cursor: pointer; accent-color: var(--c-title); }
+
+/* ========== PW ROW ========== */
+.pwrow { display: flex; gap: 4px; align-items: center; }
+.pwtg {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 1px 1px 0 var(--c-black);
+  font-family: var(--font); font-size: var(--fsize);
+  padding: 2px 8px; height: 20px; cursor: pointer; white-space: nowrap;
+  flex-shrink: 0; color: var(--c-text); border-radius: var(--r-btn);
+}
+.pwtg:active { border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark); box-shadow: none; }
+body.theme-modern .pwtg { border: 1px solid var(--c-dark); height: 32px; box-shadow: none; }
+
+/* ========== SUCCESS ========== */
+.scrd {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 2px 2px 0 var(--c-black); padding: 12px; display: none;
+  border-radius: var(--r-win);
+}
+body.theme-modern .scrd { border: 1px solid var(--c-green); box-shadow: none; background: rgba(34,197,94,0.05); }
+.stitle { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--c-dark); }
+.stitle span { font-size: 18px; }
+.stitle h3 { font-size: 12px; font-weight: bold; color: var(--c-text); }
+.irow { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 5px; }
+.ilbl { font-size: var(--fsize); color: var(--c-text2); min-width: 88px; flex-shrink: 0; }
+.ival { font-family: "Courier New", monospace; font-size: var(--fsize); color: var(--c-title); word-break: break-all; font-weight: bold; }
+.shrnote { font-size: 10px; color: var(--c-dis); margin-bottom: 8px; }
+
+/* ========== STATUSBAR ========== */
+.sbar {
+  background: var(--bg-win); border-top: 1px solid var(--c-dark);
+  padding: 2px 4px; display: flex; gap: 2px; align-items: center;
+}
+body.theme-modern .sbar { padding: 4px 12px; }
+.spane {
+  border: 1px solid; border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  padding: 1px 8px; font-size: var(--fsize); color: var(--c-text2);
+}
+body.theme-modern .spane { border: none; font-size: 11px; }
+
+/* ========== GALLERY ========== */
+.glist {
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker); min-height: 160px;
+  border-radius: var(--r-inp);
+}
+body.theme-modern .glist { border: 1px solid var(--c-dark); box-shadow: none; }
+.ghrow {
+  display: flex; background: var(--bg-win2);
+  border-bottom: 1px solid var(--c-dark);
+}
+.ghcell { font-size: var(--fsize); font-weight: bold; padding: 2px 6px; border-right: 1px solid var(--c-dark); white-space: nowrap; color: var(--c-text); }
+.ghcell:last-child { border-right: none; flex: 1; }
+.grow { display: flex; align-items: center; border-bottom: 1px solid rgba(128,128,128,0.2); cursor: pointer; }
+.grow:last-child { border-bottom: none; }
+.grow:hover { background: var(--c-sel); }
+.grow:hover .gcell, .grow:hover .gcmeta { color: var(--c-selt); }
+.gthumb { width: 36px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-right: 1px solid rgba(128,128,128,0.2); overflow: hidden; font-size: 16px; }
+.gthumb img { width: 100%; height: 100%; object-fit: cover; }
+.gcell { padding: 2px 6px; font-size: var(--fsize); border-right: 1px solid rgba(128,128,128,0.2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-text); }
+.gcell:last-child { border-right: none; flex: 1; }
+.gcmeta { font-size: 10px; color: var(--c-text2); }
+.gclock { color: var(--c-red); font-weight: bold; }
+.gcimport { color: var(--c-green); }
+.gempty { padding: 20px; text-align: center; color: var(--c-dis); font-size: var(--fsize); }
+.gempty .eico { font-size: 32px; display: block; margin-bottom: 6px; }
+body.theme-win95.noemo .gempty .eico, body.theme-win95.noemo .gthumb:not(:has(img)) { font-size: 10px; }
+
+/* ========== IMPORT BANNER ========== */
+.impbanner {
+  background: var(--c-warn); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 1px 1px 0 var(--c-black); padding: 8px; margin-bottom: 8px;
+  display: none; gap: 8px; align-items: flex-start; border-radius: var(--r-win);
+}
+.impbanner.show { display: flex; }
+body.theme-modern .impbanner { border: 1px solid rgba(245,158,11,0.3); box-shadow: none; }
+.impbanner .iico { font-size: 18px; flex-shrink: 0; }
+.impbanner h4 { font-size: var(--fsize); font-weight: bold; margin-bottom: 2px; color: var(--c-text); }
+.impbanner p { font-size: var(--fsize); color: var(--c-text2); margin-bottom: 5px; }
+.impbtns { display: flex; gap: 4px; }
+
+/* ========== MODAL ========== */
+.mbg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 1000; display: none; align-items: center; justify-content: center;
+}
+.mbg.show { display: flex; }
+.mwin {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 4px 4px 0 var(--c-black); min-width: 300px; max-width: 420px; width: 90%;
+  border-radius: var(--r-win); overflow: hidden;
+}
+body.theme-modern .mwin { border: 1px solid var(--c-dark); box-shadow: 0 16px 48px rgba(0,0,0,0.6); }
+.mbody { padding: 12px; }
+.mbody p { font-size: var(--fsize); color: var(--c-text2); margin-bottom: 8px; }
+.mfoot {
+  padding: 6px 10px; border-top: 1px solid var(--c-dark);
+  display: flex; justify-content: flex-end; gap: 4px; background: var(--bg-win);
+}
+.merr { font-size: var(--fsize); color: var(--c-red); display: none; margin-bottom: 5px; }
+.mhead { font-size: 12px; font-weight: bold; color: var(--c-text); margin-bottom: 8px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* NOEMO mode */
+body.noemo .emo { display: none !important; }
+body.noemo .emo-alt { display: inline !important; }
+.emo-alt { display: none; }
+
+/* ========== COLLAPSIBLE SHARE LINK ========== */
+.shrwrap {
+  margin-bottom: 5px;
+}
+.shrhead {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 4px;
+}
+.shrhead-label {
+  font-size: var(--fsize); font-weight: bold; color: var(--c-text); flex: 1;
+}
+.shr-toggle {
+  background: var(--bg-win); border: 2px solid;
+  border-color: var(--c-light) var(--c-dark) var(--c-dark) var(--c-light);
+  box-shadow: 1px 1px 0 var(--c-black);
+  font-family: var(--font); font-size: 10px;
+  padding: 1px 8px; height: 18px; cursor: pointer; color: var(--c-text);
+  white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
+  border-radius: var(--r-btn);
+}
+.shr-toggle:active { border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark); box-shadow: none; }
+body.theme-modern .shr-toggle { border: 1px solid var(--c-dark); box-shadow: none; font-size: 11px; height: 22px; }
+
+.shrbox-preview {
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  padding: 4px 6px; font-family: "Courier New", monospace; font-size: 10px;
+  color: var(--c-title); border-radius: var(--r-inp);
+  display: flex; align-items: center; gap: 6px;
+}
+body.theme-modern .shrbox-preview { border: 1px solid var(--c-dark); box-shadow: none; padding: 8px; font-size: 11px; }
+.shrbox-preview .shr-short {
+  flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
+}
+.shrbox-preview .shr-dots { color: var(--c-dis); flex-shrink: 0; }
+
+.shrbox-full {
+  background: var(--bg-input); border: 2px solid;
+  border-color: var(--c-dark) var(--c-light) var(--c-light) var(--c-dark);
+  box-shadow: inset 1px 1px 0 var(--c-darker);
+  padding: 4px 6px; font-family: "Courier New", monospace; font-size: 10px;
+  color: var(--c-title); word-break: break-all; border-radius: var(--r-inp);
+  display: none; max-height: 80px; overflow-y: auto;
+}
+body.theme-modern .shrbox-full { border: 1px solid var(--c-dark); box-shadow: none; padding: 8px; font-size: 11px; }
+.shrbox-full.expanded { display: block; }
+
+/* ========== MOBILE / RESPONSIVE ========== */
+@media (max-width: 600px) {
+  body { padding: 0; }
+
+  .window {
+    border-left: none; border-right: none;
+    border-radius: 0; box-shadow: none;
+    min-height: 100vh;
+  }
+
+  /* Hide Win95 decorative titlebar buttons on mobile */
+  .tb-btns { display: none; }
+
+  /* Menubar wraps on small screens */
+  .menubar { flex-wrap: wrap; gap: 0; }
+  .mi { font-size: 12px; padding: 4px 10px; }
+
+  /* Toolbar stacks */
+  .toolbar { flex-wrap: wrap; gap: 4px; padding: 4px 8px; }
+  .tbtn { flex: 1; justify-content: center; height: 32px; font-size: 12px; }
+  .tsep { display: none; }
+  .toolbar > span { display: none; }
+
+  /* Content padding */
+  .wcontent { padding: 6px; }
+
+  /* Form: single column */
+  .row { flex-wrap: wrap; gap: 4px; }
+  .lbl { min-width: 0; width: 100%; }
+  .wi, .wsel, .wta { width: 100% !important; }
+  .pwrow { flex-wrap: nowrap; }
+
+  /* Size picker wraps nicely */
+  .szgrp { gap: 6px; }
+  .szopt { font-size: 12px; }
+
+  /* Gallery: hide less important columns on small screens */
+  .ghcell:nth-child(4), .ghcell:nth-child(5), .ghcell:nth-child(6),
+  .gcell:nth-child(4), .gcell:nth-child(5), .gcell:nth-child(6) { display: none; }
+
+  /* Wider thumbnail */
+  .gthumb { width: 44px; height: 36px; }
+
+  /* Wider type column */
+  .ghcell:nth-child(2), .gcell:nth-child(2) { width: 70px !important; }
+  .ghcell:nth-child(3), .gcell:nth-child(3) { width: auto !important; flex: 1; }
+
+  /* Modals full-width */
+  .mwin { max-width: 100%; width: 100%; margin: 0; border-left: none; border-right: none;
+    border-bottom: none; border-radius: 0; position: fixed; bottom: 0; left: 0; right: 0; }
+  .mbg { align-items: flex-end; }
+
+  /* Success card buttons stack */
+  .scrd > div:last-child { flex-direction: column; }
+  .scrd .wbtn { width: 100%; justify-content: center; }
+
+  /* Import row stacks */
+  .gb > .row { flex-direction: column; align-items: stretch; }
+  .gb > .row .wbtn { width: 100%; justify-content: center; }
+
+  /* Status bar minimal */
+  .sbar { padding: 2px 6px; }
+  .spane:nth-child(2) { display: none; }
+}
+
+@media (max-width: 400px) {
+  .mi { padding: 4px 7px; font-size: 11px; }
+  .wbtn { min-width: 0; padding: 3px 10px; font-size: 11px; }
+}
+
+/* Scrollbar */
+body.theme-win95 ::-webkit-scrollbar { width: 16px; }
+body.theme-win95 ::-webkit-scrollbar-track { background: #c0c0c0; }
+body.theme-win95 ::-webkit-scrollbar-thumb { background: #d4d0c8; border: 1px solid; border-color: #fff #808080 #808080 #fff; }
+body.theme-win95 ::-webkit-scrollbar-button { background: #d4d0c8; border: 1px solid; border-color: #fff #808080 #808080 #fff; display: block; width:16px; height:16px; }
+body.theme-modern ::-webkit-scrollbar { width: 6px; }
+body.theme-modern ::-webkit-scrollbar-thumb { background: var(--bg-win2); border-radius: 3px; }
+</style>
+</head>
+<body class="theme-win95">
+
+<div class="window">
+
+  <!-- TITLEBAR -->
+  <div class="titlebar">
+    <span class="tb-ico emo">🚎</span><span class="tb-ico emo-alt">[MTS]</span>
+    <span class="tb-text">MTS Paintworks — Файлообменник перекрасок для Micro Trolleybus Simulator</span>
+    <div class="tb-btns">
+      <button class="tb-sm">_</button>
+      <button class="tb-sm">□</button>
+      <button class="tb-sm">✕</button>
+    </div>
+  </div>
+
+  <!-- MENUBAR -->
+  <div class="menubar" id="menubar">
+
+    <div class="mi" id="mFile" onclick="toggleMenu('mFile')">
+      <u>Ф</u>айл
+      <div class="dropdown">
+        <div class="di" onclick="switchTabByMenu('upload')">
+          <span class="emo">▲</span><span class="emo-alt">&gt;</span> Новая загрузка
+        </div>
+        <div class="di sep"></div>
+        <div class="di" onclick="openRemovePwDialog()">
+          <span class="emo">🔓</span><span class="emo-alt">[pw]</span> Убрать пароль...
+        </div>
+        <div class="di sep"></div>
+        <div class="di" onclick="closeAllMenus()">Выход</div>
+      </div>
+    </div>
+
+    <div class="mi" id="mEdit" onclick="toggleMenu('mEdit')">
+      <u>П</u>равка
+      <div class="dropdown">
+        <div class="di" id="miDelete" onclick="deleteCurrentFile()">
+          <span class="emo">🗑</span><span class="emo-alt">[x]</span> Удалить перекраску
+        </div>
+        <div class="di sep"></div>
+        <div class="di" onclick="openCard(null,'copy')">Копировать ссылку шаринга</div>
+      </div>
+    </div>
+
+    <div class="mi" id="mView" onclick="toggleMenu('mView')">
+      <u>В</u>ид
+      <div class="dropdown">
+        <div class="di" id="miWin95" onclick="setTheme('win95')">
+          <span class="check" id="chkWin95">✓</span> Win95 / Ретро
+        </div>
+        <div class="di" id="miModern" onclick="setTheme('modern')">
+          <span class="check" id="chkModern" style="visibility:hidden">✓</span> Современный
+        </div>
+        <div class="di sep"></div>
+        <div class="di" id="miEmo" onclick="toggleEmoji()">
+          <span class="check" id="chkEmo">✓</span> Показывать эмодзи
+        </div>
+      </div>
+    </div>
+
+    <div class="mi" id="mHelp" onclick="toggleMenu('mHelp')">
+      <u>С</u>правка
+      <div class="dropdown">
+        <div class="di" onclick="openHelp()">
+          <span class="emo">❓</span><span class="emo-alt">[?]</span> Помощь по сайту
+        </div>
+        <div class="di" onclick="openGithub()">
+          <span class="emo">🌐</span><span class="emo-alt">[gh]</span> Публикация на GitHub Pages...
+        </div>
+        <div class="di" onclick="openAbout()">
+          <span class="emo">ℹ</span><span class="emo-alt">[i]</span> О программе...
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /menubar -->
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="tbtn active" id="tbUp" onclick="switchTab('upload',this)">
+      <span class="emo">▲</span><span class="emo-alt">&gt;</span> Загрузить
+    </button>
+    <button class="tbtn" id="tbGal" onclick="switchTab('gallery',this)">
+      <span class="emo">▦</span><span class="emo-alt">[]</span> Галерея
+    </button>
+    <div class="tsep"></div>
+    <span style="font-size:var(--fsize);color:var(--c-dis)">Micro Trolleybus Simulator · Paintworks v1.0</span>
+  </div>
+
+  <div class="wcontent">
+
+    <!-- Import banner -->
+    <div class="impbanner" id="importBanner">
+      <span class="iico emo">📬</span><span class="iico emo-alt">[+]</span>
+      <div style="flex:1">
+        <h4 id="importTitle">Получена перекраска</h4>
+        <p id="importDesc">Кто-то поделился файлом. Добавить?</p>
+        <div class="impbtns">
+          <button class="wbtn def" onclick="confirmImport()">
+            <span class="emo">✔</span> Принять
+          </button>
+          <button class="wbtn" onclick="dismissImport()">
+            <span class="emo">✖</span> Отклонить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= UPLOAD ======= -->
+    <div id="upload" class="section active">
+      <div id="uploadForm">
+
+        <div class="gb">
+          <span class="gb-title">Файл перекраски</span>
+          <div class="dz" id="dropzone"
+            ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+            <span class="dico emo">💾</span>
+            <div style="font-size:var(--fsize)"><strong>Перетащи файл сюда</strong> или нажми для выбора</div>
+            <div style="font-size:10px;color:var(--c-dis);margin-top:3px">PNG, BMP, JPG, WebP — до 10 МБ</div>
+          </div>
+          <div class="fpreview" id="filePreview">
+            <img id="fileThumb" class="fthumb" src="" alt="">
+            <div class="finfo">
+              <div class="fn" id="fileName">—</div>
+              <div class="fs" id="fileSize">—</div>
+            </div>
+            <button class="fremove" onclick="clearFile()">✕</button>
+          </div>
+        </div>
+
+        <div class="gb">
+          <span class="gb-title">Тип троллейбуса и путь</span>
+          <div class="row">
+            <span class="lbl req">Тип троллейбуса:</span>
+            <select class="wsel" id="trolleyType" onchange="updateUrlPreview()" style="width:170px">
+              <option value="">— Выберите —</option>
+              <option value="ZiU">ЗиУ (ZiU)</option>
+              <option value="ZiU-5">ЗиУ-5</option>
+              <option value="Skoda-14Tr">Škoda 14Tr</option>
+              <option value="ELAZ">ЭЛАЗ (ELAZ)</option>
+              <option value="UMZ">УМЗ (UMZ)</option>
+              <option value="PAZ">ПАЗ (PAZ)</option>
+              <option value="O405-GTZ">O405-GTZ</option>
+              <option value="MTB-82">МТБ-82</option>
+              <option value="Megapolis">Мегаполис</option>
+              <option value="KTG-1">КТГ-1</option>
+              <option value="Ikarus">Ikarus</option>
+              <option value="BKM_321">БКМ 321</option>
+              <option value="32100">32100</option>
+            </select>
+          </div>
+          <div class="row">
+            <span class="lbl">Название / слаг:</span>
+            <input type="text" class="wi" id="customSlug" placeholder="himki-1991" oninput="updateUrlPreview()" maxlength="40" style="width:200px">
+          </div>
+          <div class="row">
+            <span class="lbl">Путь файла:</span>
+            <div>
+              <div class="pathbox">paints/<span class="pv" id="urlPath">...</span></div>
+              <div class="pnote"><span class="emo">⚠</span> Внутренний идентификатор, не веб-адрес</div>
+            </div>
+          </div>
+          <div class="row top">
+            <span class="lbl">Примечания:</span>
+            <textarea class="wta" id="description" style="flex:1" placeholder="Маршрут, город, год выпуска, описание..."></textarea>
+          </div>
+        </div>
+
+        <div class="gb">
+          <span class="gb-title">Размер текстуры перекраски</span>
+          <div class="row">
+            <div class="szgrp">
+              <label class="szopt"><input type="radio" name="sz" value="256x256"> <span>256×256</span></label>
+              <label class="szopt"><input type="radio" name="sz" value="512x512"> <span>512×512</span></label>
+              <label class="szopt"><input type="radio" name="sz" value="1024x1024" checked> <span>1024×1024</span></label>
+              <label class="szopt"><input type="radio" name="sz" value="2048x2048"> <span>2048×2048</span></label>
+              <label class="szopt"><input type="radio" name="sz" value="4096x4096"> <span>4096×4096</span></label>
+              <label class="szopt"><input type="radio" name="sz" value="custom"> <span>Другое:</span></label>
+              <input type="text" class="wi" id="customSize" placeholder="800x600" style="width:76px;display:none">
+            </div>
+          </div>
+        </div>
+
+        <div class="gb">
+          <span class="gb-title">Автор и защита</span>
+          <div class="row">
+            <span class="lbl">Имя автора:</span>
+            <input type="text" class="wi" id="authorName" placeholder="Ваш ник или имя" style="width:200px">
+          </div>
+          <div class="row">
+            <span class="lbl">Аватарка:</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="avar" id="avatarPreview">
+                <img id="avatarImg" src="" alt="">
+                <span id="avatarPlaceholder" class="emo">👤</span>
+              </div>
+              <label class="avbtn">Обзор...<input type="file" accept="image/*" onchange="handleAvatar(event)"></label>
+            </div>
+          </div>
+          <div class="row">
+            <span class="lbl">Пароль на файл:</span>
+            <div class="pwrow" style="flex:1">
+              <input type="password" class="wi" id="password" style="flex:1" placeholder="Оставь пустым — без пароля">
+              <button class="pwtg" id="pwToggle" onclick="togglePwVis()">Показать</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:4px">
+          <button class="wbtn def" onclick="handleSubmit()">
+            <span class="emo">▲</span> Опубликовать
+          </button>
+          <button class="wbtn" onclick="resetForm()">Очистить</button>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="scrd" id="successCard">
+        <div class="stitle">
+          <span class="emo">✅</span>
+          <h3>Файл успешно опубликован!</h3>
+        </div>
+        <div class="irow">
+          <span class="ilbl">Путь файла:</span>
+          <span class="ival" id="generatedLink">—</span>
+        </div>
+        <div class="shrwrap">
+          <div class="shrhead">
+            <span class="shrhead-label">
+              <span class="emo">📤</span><span class="emo-alt">[share]</span> Ссылка для отправки другу:
+            </span>
+            <button class="shr-toggle" id="shrToggleBtn" onclick="toggleShareLink()">▼ Показать</button>
+          </div>
+          <!-- Collapsed preview (default) -->
+          <div class="shrbox-preview" id="shrPreview">
+            <span class="shr-short" id="shrShort">—</span>
+            <span class="shr-dots">...</span>
+          </div>
+          <!-- Full expanded -->
+          <div class="shrbox-full" id="shareLink">—</div>
+        </div>
+        <div class="shrnote">Друг открывает этот HTML, переходит в Галерею → Импорт и вставляет эту строку.</div>
+        <div style="display:flex;gap:4px">
+          <button class="wbtn def" onclick="copyShareLink()">
+            <span class="emo">📋</span> Копировать ссылку
+          </button>
+          <button class="wbtn" onclick="resetForm()">
+            <span class="emo">▲</span> Загрузить ещё
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= GALLERY ======= -->
+    <div id="gallery" class="section">
+
+      <div class="gb" style="margin-bottom:8px">
+        <span class="gb-title">Импорт по ссылке от друга</span>
+        <div class="row">
+          <input type="text" class="wi" id="importInput" style="flex:1" placeholder="mts-share://...">
+          <button class="wbtn" onclick="importFromInput()">Импортировать</button>
+        </div>
+        <div id="importError" style="font-size:var(--fsize);color:var(--c-red);display:none;margin-top:3px">
+          <span class="emo">❌</span> Неверный формат ссылки
+        </div>
+      </div>
+
+      <div class="gb">
+        <span class="gb-title">Все перекраски (<span id="galleryCount">0</span>)</span>
+        <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;align-items:center">
+          <input type="text" class="wi" style="width:180px" placeholder="Поиск..." oninput="filterGallery(this.value)">
+          <select class="wsel" id="filterType" style="width:140px" onchange="filterGallery()">
+            <option value="">Все типы</option>
+            <option value="ZiU">ЗиУ</option><option value="ZiU-5">ЗиУ-5</option>
+            <option value="Skoda-14Tr">Škoda 14Tr</option><option value="ELAZ">ЭЛАЗ</option>
+            <option value="UMZ">УМЗ</option><option value="PAZ">ПАЗ</option>
+            <option value="O405-GTZ">O405-GTZ</option><option value="MTB-82">МТБ-82</option>
+            <option value="Megapolis">Мегаполис</option><option value="KTG-1">КТГ-1</option>
+            <option value="Ikarus">Ikarus</option><option value="BKM_321">БКМ 321</option>
+            <option value="32100">32100</option>
+          </select>
+        </div>
+        <div class="glist">
+          <div class="ghrow">
+            <div class="ghcell" style="width:37px"><span class="emo">📷</span><span class="emo-alt">IMG</span></div>
+            <div class="ghcell" style="width:82px">Тип</div>
+            <div class="ghcell" style="width:130px">Название</div>
+            <div class="ghcell" style="width:84px">Текстура</div>
+            <div class="ghcell" style="width:90px">Автор</div>
+            <div class="ghcell" style="width:72px">Дата</div>
+            <div class="ghcell">Статус</div>
+          </div>
+          <div id="galleryGrid"></div>
+          <div class="gempty" id="emptyState">
+            <span class="eico emo">📁</span>
+            <span class="eico emo-alt" style="font-size:28px;display:block;margin-bottom:6px">[DIR]</span>
+            Папка пуста. Загрузи первую перекраску!
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /wcontent -->
+
+  <div class="sbar">
+    <div class="spane" id="statusText" style="flex:1">Готово</div>
+    <div class="spane">MTS Paintworks v1.0</div>
+    <div class="spane" id="statusCount">0 объектов</div>
+  </div>
+</div><!-- /window -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Password modal -->
+<div class="mbg" id="passwordModal">
+  <div class="mwin">
+    <div class="titlebar">
+      <span class="tb-ico emo">🔒</span><span class="tb-ico emo-alt">[PW]</span>
+      <span class="tb-text">Требуется пароль</span>
+      <div class="tb-btns"><button class="tb-sm" onclick="closeModal('passwordModal')">✕</button></div>
+    </div>
+    <div class="mbody">
+      <p>Файл защищён паролем. Введите пароль для просмотра:</p>
+      <div class="row" style="margin-bottom:6px">
+        <span class="lbl" style="min-width:60px">Пароль:</span>
+        <input type="password" class="wi" id="modalPwInput" style="flex:1"
+          onkeydown="if(event.key==='Enter') checkModalPw()">
+      </div>
+      <div class="merr" id="modalError">
+        <span class="emo">❌</span> Неверный пароль. Попробуйте снова.
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="wbtn def" onclick="checkModalPw()">OK</button>
+      <button class="wbtn" onclick="closeModal('passwordModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove password modal -->
+<div class="mbg" id="removePwModal">
+  <div class="mwin">
+    <div class="titlebar">
+      <span class="tb-ico emo">🔓</span><span class="tb-ico emo-alt">[PW]</span>
+      <span class="tb-text">Убрать пароль</span>
+      <div class="tb-btns"><button class="tb-sm" onclick="closeModal('removePwModal')">✕</button></div>
+    </div>
+    <div class="mbody">
+      <div class="mhead">Снятие пароля с перекраски</div>
+      <p>Введите название файла (слаг или тип), затем текущий пароль. После подтверждения пароль будет убран.</p>
+      <div class="row" style="margin-bottom:5px">
+        <span class="lbl" style="min-width:90px">Название файла:</span>
+        <input type="text" class="wi" id="rpSlug" style="flex:1" placeholder="Например: ZiU или himki-1991">
+      </div>
+      <div class="row" style="margin-bottom:5px">
+        <span class="lbl" style="min-width:90px">Текущий пароль:</span>
+        <input type="password" class="wi" id="rpPw" style="flex:1" placeholder="Введите пароль для проверки">
+      </div>
+      <div class="merr" id="rpError">
+        <span class="emo">❌</span> <span id="rpErrorText">Ошибка</span>
+      </div>
+      <div id="rpSuccess" style="font-size:var(--fsize);color:var(--c-green);display:none;margin-bottom:5px">
+        <span class="emo">✅</span> Пароль успешно убран!
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="wbtn def" onclick="doRemovePw()">Убрать пароль</button>
+      <button class="wbtn" onclick="closeModal('removePwModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="mbg" id="deleteModal">
+  <div class="mwin">
+    <div class="titlebar" style="background:#800000">
+      <span class="tb-ico emo">🗑</span><span class="tb-ico emo-alt">[X]</span>
+      <span class="tb-text">Подтверждение удаления</span>
+      <div class="tb-btns"><button class="tb-sm" onclick="closeModal('deleteModal')">✕</button></div>
+    </div>
+    <div class="mbody">
+      <div class="mhead">Удалить перекраску?</div>
+      <p id="deleteDesc">Это действие нельзя отменить.</p>
+      <p style="margin-top:4px">Для удаления введите название файла (слаг):</p>
+      <div class="row" style="margin:6px 0">
+        <input type="text" class="wi" id="deleteConfirmSlug" style="flex:1" placeholder="Введите название для подтверждения">
+      </div>
+      <div class="merr" id="deleteError">
+        <span class="emo">❌</span> Название не совпадает!
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="wbtn" style="color:var(--c-red);border-color:var(--c-red) var(--c-dark) var(--c-dark) var(--c-red)" onclick="doDelete()">
+        <span class="emo">🗑</span> Удалить
+      </button>
+      <button class="wbtn def" onclick="closeModal('deleteModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help modal -->
+<div class="mbg" id="helpModal">
+  <div class="mwin" style="max-width:520px">
+    <div class="titlebar">
+      <span class="tb-ico emo">❓</span><span class="tb-ico emo-alt">[?]</span>
+      <span class="tb-text">Помощь — MTS Paintworks</span>
+      <div class="tb-btns"><button class="tb-sm" onclick="closeModal('helpModal')">✕</button></div>
+    </div>
+    <div class="mbody" style="max-height:70vh;overflow-y:auto">
+      <div class="mhead">Справка по MTS Paintworks</div>
+
+      <div style="font-size:var(--fsize);line-height:1.8;color:var(--c-text)">
+
+        <strong>Что такое MTS Paintworks?</strong><br>
+        Это файлообменник перекрасок (текстур) для игры Micro Trolleybus Simulator.
+        Работает полностью локально — все данные хранятся в вашем браузере (localStorage).<br><br>
+
+        <strong>Загрузка перекраски (вкладка «Загрузить»):</strong><br>
+        1. Перетащи или выбери изображение (PNG, JPG, BMP)<br>
+        2. Выбери тип троллейбуса из списка<br>
+        3. Задай имя-слаг (например: himki-1991)<br>
+        4. Укажи размер текстуры, имя автора, аватарку<br>
+        5. При желании — поставь пароль на файл<br>
+        6. Нажми «Опубликовать» — файл появится в галерее<br><br>
+
+        <strong>Просмотр галереи:</strong><br>
+        Перейди во вкладку «Галерея». Кликни по строке для просмотра.
+        Если файл защищён — будет запрошен пароль.<br><br>
+
+        <strong>Поделиться с другом:</strong><br>
+        После загрузки скопируй «Ссылку для шаринга» (строка mts-share://...).
+        Отправь другу. Друг открывает этот же HTML-файл, идёт в Галерею,
+        вставляет строку в поле «Импорт» и нажимает кнопку.<br><br>
+
+        <strong>Меню «Файл»:</strong><br>
+        — «Новая загрузка» — перейти к форме загрузки<br>
+        — «Убрать пароль» — снять пароль с файла, зная его название и текущий пароль<br><br>
+
+        <strong>Меню «Правка»:</strong><br>
+        — «Удалить перекраску» — активно когда открыт файл. Подтверди вводом названия.<br><br>
+
+        <strong>Меню «Вид»:</strong><br>
+        — Переключение между темой Win95 (ретро) и Современной<br>
+        — Включение/выключение эмодзи<br><br>
+
+        <strong>Забыл пароль?</strong><br>
+        К сожалению, если пароль утерян — файл недоступен.
+        Можно удалить его через «Правка → Удалить» введя название файла
+        (но это удалит перекраску полностью).<br><br>
+
+        <strong>Поддерживаемые троллейбусы:</strong><br>
+        ZiU, ZiU-5, Škoda 14Tr, ЭЛАЗ, УМЗ, ПАЗ, O405-GTZ, МТБ-82, Мегаполис, КТГ-1, Ikarus, БКМ 321, 32100
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="wbtn def" onclick="closeModal('helpModal')">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- About modal -->
+<div class="mbg" id="aboutModal">
+  <div class="mwin" style="max-width:340px;text-align:center">
+    <div class="titlebar">
+      <span class="tb-ico emo">ℹ</span>
+      <span class="tb-text">О программе</span>
+      <div class="tb-btns"><button class="tb-sm" onclick="closeModal('aboutModal')">✕</button></div>
+    </div>
+    <div class="mbody" style="text-align:center;padding:20px">
+      <div style="font-size:36px;margin-bottom:8px" class="emo">🚎</div>
+      <div style="font-size:14px;font-weight:bold;margin-bottom:4px;color:var(--c-text)">MTS Paintworks</div>
+      <div style="font-size:var(--fsize);color:var(--c-text2);margin-bottom:12px">Версия 1.0</div>
+      <div style="font-size:var(--fsize);color:var(--c-text2);line-height:1.6">
+        Файлообменник перекрасок<br>
+        для Micro Trolleybus Simulator.<br><br>
+        Работает локально в браузере.<br>
+        Данные хранятся в localStorage.
+      </div>
+    </div>
+    <div class="mfoot" style="justify-content:center">
+      <button class="wbtn def" onclick="closeModal('aboutModal')">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- GitHub Pages modal -->
+<div class="mbg" id="githubModal">
+  <div class="mwin" style="max-width:560px">
+    <div class="titlebar">
+      <span class="tb-ico emo">🌐</span><span class="tb-ico emo-alt">[GH]</span>
+      <span class="tb-text">Публикация на GitHub Pages</span>
+      <div class="tb-btns"><button class="tb-sm" onclick="closeModal('githubModal')">✕</button></div>
+    </div>
+    <div class="mbody" style="max-height:75vh;overflow-y:auto">
+
+      <div style="font-size:var(--fsize);line-height:1.9;color:var(--c-text)">
+
+        <div style="background:var(--c-warn);border:1px solid var(--c-dark);padding:6px 10px;margin-bottom:12px;font-size:var(--fsize)">
+          <span class="emo">ℹ</span> После этих шагов файл будет доступен по адресу<br>
+          <strong>https://ВАШ_НИК.github.io/mts-paintworks/</strong>
+        </div>
+
+        <!-- Step 1 -->
+        <div style="margin-bottom:10px">
+          <div style="font-weight:bold;border-bottom:1px solid var(--c-dark);padding-bottom:3px;margin-bottom:6px">
+            Шаг 1 — Создать аккаунт на GitHub
+          </div>
+          Если аккаунта ещё нет — зайди на
+          <span style="font-family:'Courier New',monospace;color:var(--c-title)">github.com</span>
+          и зарегистрируйся. Запомни свой ник — он войдёт в адрес сайта.
+        </div>
+
+        <!-- Step 2 -->
+        <div style="margin-bottom:10px">
+          <div style="font-weight:bold;border-bottom:1px solid var(--c-dark);padding-bottom:3px;margin-bottom:6px">
+            Шаг 2 — Создать новый репозиторий
+          </div>
+          1. Нажми <strong>«+»</strong> → <strong>«New repository»</strong><br>
+          2. Имя репозитория: <span style="font-family:'Courier New',monospace;color:var(--c-title)">mts-paintworks</span>
+          (или любое другое — это будет часть URL)<br>
+          3. Выбери <strong>Public</strong> (обязательно для бесплатного GitHub Pages)<br>
+          4. Нажми <strong>«Create repository»</strong>
+        </div>
+
+        <!-- Step 3 -->
+        <div style="margin-bottom:10px">
+          <div style="font-weight:bold;border-bottom:1px solid var(--c-dark);padding-bottom:3px;margin-bottom:6px">
+            Шаг 3 — Загрузить HTML-файл
+          </div>
+          1. В репозитории нажми <strong>«Add file»</strong> → <strong>«Upload files»</strong><br>
+          2. Перетащи туда файл <span style="font-family:'Courier New',monospace;color:var(--c-title)">mts_fileshare.html</span><br>
+          3. <strong>Важно:</strong> переименуй его в
+          <span style="font-family:'Courier New',monospace;color:var(--c-title)">index.html</span>
+          — иначе GitHub Pages не найдёт главную страницу<br>
+          4. Нажми <strong>«Commit changes»</strong>
+        </div>
+
+        <!-- Step 4 -->
+        <div style="margin-bottom:10px">
+          <div style="font-weight:bold;border-bottom:1px solid var(--c-dark);padding-bottom:3px;margin-bottom:6px">
+            Шаг 4 — Включить GitHub Pages
+          </div>
+          1. Зайди в <strong>Settings</strong> репозитория (вкладка сверху)<br>
+          2. В левом меню выбери <strong>Pages</strong><br>
+          3. В разделе <strong>«Branch»</strong> выбери <strong>main</strong>, папка — <strong>/ (root)</strong><br>
+          4. Нажми <strong>«Save»</strong><br>
+          5. Подожди 1–2 минуты — GitHub покажет зелёную плашку с адресом сайта
+        </div>
+
+        <!-- Step 5 -->
+        <div style="margin-bottom:10px">
+          <div style="font-weight:bold;border-bottom:1px solid var(--c-dark);padding-bottom:3px;margin-bottom:6px">
+            Шаг 5 — Готово!
+          </div>
+          Сайт доступен по адресу:<br>
+          <span style="font-family:'Courier New',monospace;color:var(--c-title);font-size:12px">
+            https://ВАШ_НИК.github.io/mts-paintworks/
+          </span><br><br>
+          Отправь этот адрес друзьям — они смогут открыть тот же файлообменник.<br>
+          <span class="emo">⚠</span> <strong>Важно:</strong> у каждого пользователя своя галерея
+          (localStorage не общий). Для обмена используй функцию
+          <strong>«Ссылка для шаринга»</strong> (mts-share://...).
+        </div>
+
+        <!-- Tip -->
+        <div style="background:var(--bg-win2);border:1px solid var(--c-dark);padding:6px 10px;font-size:var(--fsize)">
+          <strong><span class="emo">💡</span> Лайфхак:</strong> если хочешь красивый адрес без названия репозитория
+          (<span style="font-family:'Courier New',monospace;color:var(--c-title)">ВАШ_НИК.github.io</span>),
+          назови репозиторий точно <span style="font-family:'Courier New',monospace;color:var(--c-title)">ВАШ_НИК.github.io</span>
+          (где ВАШ_НИК — твой логин GitHub).
+        </div>
+
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="wbtn def" onclick="closeModal('githubModal')">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== STORAGE ==========
+let uploads = JSON.parse(localStorage.getItem('mts_uploads') || '[]');
+const save = () => localStorage.setItem('mts_uploads', JSON.stringify(uploads));
+const status = t => { document.getElementById('statusText').textContent = t; };
+
+// ========== MENU ==========
+let openMenuId = null;
+function toggleMenu(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains('open');
+  closeAllMenus();
+  if (!wasOpen) { el.classList.add('open'); openMenuId = id; }
+}
+function closeAllMenus() {
+  document.querySelectorAll('.mi').forEach(m => m.classList.remove('open'));
+  openMenuId = null;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.mi')) closeAllMenus();
+});
+
+// ========== THEME ==========
+let currentTheme = localStorage.getItem('mts_theme') || 'win95';
+let emojiOn = localStorage.getItem('mts_emoji') !== 'off';
+
+function setTheme(t) {
+  closeAllMenus();
+  currentTheme = t;
+  localStorage.setItem('mts_theme', t);
+  document.body.classList.remove('theme-win95', 'theme-modern');
+  document.body.classList.add('theme-' + t);
+  document.getElementById('chkWin95').style.visibility = t === 'win95' ? 'visible' : 'hidden';
+  document.getElementById('chkModern').style.visibility = t === 'modern' ? 'visible' : 'hidden';
+}
+
+function toggleEmoji() {
+  closeAllMenus();
+  emojiOn = !emojiOn;
+  localStorage.setItem('mts_emoji', emojiOn ? 'on' : 'off');
+  document.getElementById('chkEmo').style.visibility = emojiOn ? 'visible' : 'hidden';
+  document.body.classList.toggle('noemo', !emojiOn);
+}
+
+// Init theme
+setTheme(currentTheme);
+if (!emojiOn) {
+  document.getElementById('chkEmo').style.visibility = 'hidden';
+  document.body.classList.add('noemo');
+}
+
+// ========== TABS ==========
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const id = tab === 'upload' ? 'tbUp' : 'tbGal';
+    document.getElementById(id).classList.add('active');
+  }
+  if (tab === 'gallery') { renderGallery(); status('Галерея'); }
+  else status('Готово');
+}
+function switchTabByMenu(tab) {
+  closeAllMenus();
+  switchTab(tab);
+}
+
+// ========== URL PREVIEW ==========
+function updateUrlPreview() {
+  const t = document.getElementById('trolleyType').value;
+  const s = document.getElementById('customSlug').value.trim().replace(/\s+/g,'-').toLowerCase();
+  document.getElementById('urlPath').textContent = t ? (t + (s ? '/'+s : '')) : '...';
+}
+
+// ========== FILE ==========
+let selFile = null;
+function handleDragOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('over'); }
+function handleDragLeave() { document.getElementById('dropzone').classList.remove('over'); }
+function handleDrop(e) {
+  e.preventDefault(); document.getElementById('dropzone').classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) applyFile(f);
+}
+function handleFileSelect(e) { if (e.target.files[0]) applyFile(e.target.files[0]); }
+function applyFile(f) {
+  selFile = f;
+  const r = new FileReader();
+  r.onload = ev => {
+    document.getElementById('fileThumb').src = ev.target.result;
+    document.getElementById('fileName').textContent = f.name;
+    document.getElementById('fileSize').textContent = fmtBytes(f.size);
+    document.getElementById('filePreview').classList.add('show');
+    status('Файл: ' + f.name);
+  };
+  r.readAsDataURL(f);
+}
+function clearFile() {
+  selFile = null;
+  document.getElementById('filePreview').classList.remove('show');
+  document.getElementById('fileInput').value = '';
+  status('Готово');
+}
+function fmtBytes(b) {
+  if (b < 1024) return b + ' Б';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' КБ';
+  return (b/1048576).toFixed(1) + ' МБ';
+}
+
+// ========== AVATAR ==========
+let avatarUrl = null;
+function handleAvatar(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    avatarUrl = ev.target.result;
+    document.getElementById('avatarImg').src = avatarUrl;
+    document.getElementById('avatarImg').style.display = 'block';
+    document.getElementById('avatarPlaceholder').style.display = 'none';
+  };
+  r.readAsDataURL(f);
+}
+
+// ========== SIZE ==========
+document.querySelectorAll('input[name="sz"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('customSize').style.display = (r.value === 'custom' && r.checked) ? 'inline-block' : 'none';
+  });
+});
+
+// ========== PASSWORD TOGGLE ==========
+function togglePwVis() {
+  const i = document.getElementById('password');
+  const b = document.getElementById('pwToggle');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  b.textContent = i.type === 'password' ? 'Показать' : 'Скрыть';
+}
+
+// ========== SUBMIT ==========
+function handleSubmit() {
+  const type = document.getElementById('trolleyType').value;
+  if (!type) { alert('Выберите тип троллейбуса!'); return; }
+  if (!selFile) { alert('Добавьте файл перекраски!'); return; }
+  const slug = document.getElementById('customSlug').value.trim().replace(/\s+/g,'-').toLowerCase();
+  const path = 'paints/' + type + (slug ? '/' + slug : '');
+  const szSel = document.querySelector('input[name="sz"]:checked');
+  const size = szSel?.value === 'custom' ? (document.getElementById('customSize').value || '?') : (szSel?.value || '1024x1024');
+  const rec = {
+    id: Date.now(), title: slug || type, type, slug, link: path,
+    description: document.getElementById('description').value,
+    size, author: document.getElementById('authorName').value || 'Аноним',
+    avatar: avatarUrl || null,
+    password: document.getElementById('password').value || null,
+    image: document.getElementById('fileThumb').src,
+    date: new Date().toLocaleDateString('ru', {day:'2-digit',month:'short',year:'numeric'})
+  };
+  uploads.unshift(rec); save();
+  document.getElementById('generatedLink').textContent = path;
+  const sd = { ...rec, image: null };
+  const shareText = 'mts-share://' + btoa(unescape(encodeURIComponent(JSON.stringify(sd))));
+  // Full link (expanded view)
+  document.getElementById('shareLink').textContent = shareText;
+  // Short preview: show first 40 chars
+  document.getElementById('shrShort').textContent = shareText.slice(0, 48);
+  // Reset toggle to collapsed
+  shareLinkExpanded = false;
+  document.getElementById('shrPreview').style.display = 'flex';
+  document.getElementById('shareLink').classList.remove('expanded');
+  document.getElementById('shrToggleBtn').textContent = '▼ Показать';
+  document.getElementById('uploadForm').style.display = 'none';
+  document.getElementById('successCard').style.display = 'block';
+  document.getElementById('statusCount').textContent = uploads.length + ' объектов';
+  status('Опубликовано: ' + path);
+}
+
+function resetForm() {
+  document.getElementById('uploadForm').style.display = 'block';
+  document.getElementById('successCard').style.display = 'none';
+  ['trolleyType','customSlug','description','authorName','password'].forEach(id => document.getElementById(id).value = '');
+  avatarUrl = null;
+  document.getElementById('avatarImg').src = ''; document.getElementById('avatarImg').style.display = 'none';
+  document.getElementById('avatarPlaceholder').style.display = '';
+  clearFile(); updateUrlPreview();
+}
+
+function copyShareLink() {
+  navigator.clipboard.writeText(document.getElementById('shareLink').textContent)
+    .then(() => status('Ссылка скопирована в буфер обмена'));
+}
+
+let shareLinkExpanded = false;
+function toggleShareLink() {
+  shareLinkExpanded = !shareLinkExpanded;
+  document.getElementById('shrPreview').style.display = shareLinkExpanded ? 'none' : 'flex';
+  document.getElementById('shareLink').classList.toggle('expanded', shareLinkExpanded);
+  document.getElementById('shrToggleBtn').textContent = shareLinkExpanded ? '▲ Скрыть' : '▼ Показать';
+}
+
+// ========== MODAL HELPERS ==========
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openHelp() { closeAllMenus(); openModal('helpModal'); }
+function openAbout() { closeAllMenus(); openModal('aboutModal'); }
+function openGithub() { closeAllMenus(); openModal('githubModal'); }
+
+// ========== REMOVE PASSWORD ==========
+function openRemovePwDialog() {
+  closeAllMenus();
+  document.getElementById('rpSlug').value = '';
+  document.getElementById('rpPw').value = '';
+  document.getElementById('rpError').style.display = 'none';
+  document.getElementById('rpSuccess').style.display = 'none';
+  openModal('removePwModal');
+}
+function doRemovePw() {
+  const slug = document.getElementById('rpSlug').value.trim();
+  const pw = document.getElementById('rpPw').value;
+  const errEl = document.getElementById('rpError');
+  const okEl = document.getElementById('rpSuccess');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+
+  if (!slug) { document.getElementById('rpErrorText').textContent = 'Введите название файла'; errEl.style.display = 'block'; return; }
+
+  // Find by slug or type
+  const found = uploads.find(u =>
+    u.slug === slug || u.title === slug || u.type === slug ||
+    (u.type + '/' + u.slug) === slug
+  );
+  if (!found) { document.getElementById('rpErrorText').textContent = 'Файл «' + slug + '» не найден в галерее'; errEl.style.display = 'block'; return; }
+  if (!found.password) { document.getElementById('rpErrorText').textContent = 'У этого файла нет пароля'; errEl.style.display = 'block'; return; }
+  if (found.password !== pw) { document.getElementById('rpErrorText').textContent = 'Неверный пароль'; errEl.style.display = 'block'; return; }
+
+  found.password = null;
+  save();
+  okEl.style.display = 'block';
+  status('Пароль убран: ' + found.title);
+  renderGallery();
+}
+
+// ========== DELETE ==========
+let deleteTargetId = null;
+function deleteCurrentFile() {
+  closeAllMenus();
+  // Open a picker to choose which file to delete
+  if (uploads.length === 0) { alert('Галерея пуста.'); return; }
+
+  // Show gallery if not shown
+  switchTab('gallery');
+
+  // If a file was last opened (curModal or lastViewed), use that; else ask user to click a file first
+  if (lastViewedId) {
+    const u = uploads.find(x => x.id === lastViewedId);
+    if (u) { openDeleteDialog(u); return; }
+  }
+  alert('Сначала откройте файл в галерее (нажмите на строку), затем нажмите «Правка → Удалить».');
+}
+
+function openDeleteDialog(u) {
+  deleteTargetId = u.id;
+  document.getElementById('deleteDesc').textContent =
+    'Будет удалена перекраска: «' + u.title + '» (' + u.type + '). Это действие нельзя отменить.';
+  document.getElementById('deleteConfirmSlug').value = '';
+  document.getElementById('deleteError').style.display = 'none';
+  openModal('deleteModal');
+}
+
+function doDelete() {
+  const entered = document.getElementById('deleteConfirmSlug').value.trim();
+  const u = uploads.find(x => x.id === deleteTargetId);
+  if (!u) { closeModal('deleteModal'); return; }
+
+  const expected = u.slug || u.title || u.type;
+  if (entered !== expected && entered !== u.type && entered !== u.title) {
+    document.getElementById('deleteError').style.display = 'block';
+    return;
+  }
+
+  uploads = uploads.filter(x => x.id !== deleteTargetId);
+  save(); renderGallery();
+  closeModal('deleteModal');
+  deleteTargetId = null; lastViewedId = null;
+  document.getElementById('statusCount').textContent = uploads.length + ' объектов';
+  status('Удалено: ' + u.title);
+}
+
+// ========== IMPORT ==========
+let pendingImport = null;
+function parseLink(raw) {
+  raw = raw.trim();
+  if (!raw.startsWith('mts-share://')) return null;
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(raw.replace('mts-share://','')))));
+    return (d.type && d.title) ? d : null;
+  } catch(e) { return null; }
+}
+function importFromInput() {
+  const d = parseLink(document.getElementById('importInput').value);
+  document.getElementById('importError').style.display = d ? 'none' : 'block';
+  if (!d) return;
+  doImport(d); document.getElementById('importInput').value = '';
+}
+function doImport(d) {
+  if (uploads.find(u => u.id === d.id)) { alert('Уже есть в галерее!'); return; }
+  uploads.unshift({ ...d, id: Date.now(), importedAt: new Date().toLocaleDateString('ru') });
+  save(); renderGallery();
+  alert('Добавлено: ' + d.title);
+  status('Импортировано: ' + d.title);
+}
+function confirmImport() { if (pendingImport) doImport(pendingImport); pendingImport = null; document.getElementById('importBanner').classList.remove('show'); }
+function dismissImport() { pendingImport = null; document.getElementById('importBanner').classList.remove('show'); }
+function checkShareParam() {
+  const h = location.hash;
+  if (!h.startsWith('#share=')) return;
+  const d = parseLink(decodeURIComponent(h.replace('#share=','')));
+  if (!d) return;
+  pendingImport = d;
+  document.getElementById('importTitle').textContent = '«' + d.title + '» (' + d.type + ')';
+  document.getElementById('importDesc').textContent = 'Автор: ' + d.author + ' · ' + d.size;
+  document.getElementById('importBanner').classList.add('show');
+}
+
+// ========== GALLERY ==========
+let curModal = null;
+let lastViewedId = null;
+
+function renderGallery(filter='', typeFilter='') {
+  const items = uploads.filter(u => {
+    const q = filter.toLowerCase();
+    return (!q || [u.title,u.author,u.type].some(s => s.toLowerCase().includes(q)))
+      && (!typeFilter || u.type === typeFilter);
+  });
+  document.getElementById('galleryCount').textContent = items.length;
+  document.getElementById('statusCount').textContent = items.length + ' объектов';
+  document.getElementById('emptyState').style.display = items.length ? 'none' : 'block';
+  document.getElementById('galleryGrid').innerHTML = items.map(u => `
+    <div class="grow" onclick="openCard(${u.id})">
+      <div class="gthumb">${u.image ? `<img src="${u.image}" alt="">` : '<span class="emo">🚎</span><span class="emo-alt">[img]</span>'}</div>
+      <div class="gcell" style="width:82px">${u.type}</div>
+      <div class="gcell" style="width:130px">${u.title || u.type}</div>
+      <div class="gcell gcmeta" style="width:84px">${u.size}</div>
+      <div class="gcell" style="width:90px">${u.author}</div>
+      <div class="gcell gcmeta" style="width:72px">${u.date}</div>
+      <div class="gcell">
+        ${u.password ? '<span class="gclock"><span class="emo">🔒</span><span class="emo-alt">[pw]</span> Пароль</span>' : ''}
+        ${u.importedAt ? '<span class="gcimport"><span class="emo">↓</span> импорт</span>' : ''}
+        ${!u.password && !u.importedAt ? '—' : ''}
+      </div>
+    </div>
+  `).join('');
+}
+function filterGallery(val) {
+  const q = val !== undefined ? val : '';
+  renderGallery(q, document.getElementById('filterType').value);
+}
+function openCard(id) {
+  const u = uploads.find(x => x.id === id); if (!u) return;
+  lastViewedId = id;
+  if (u.password) {
+    curModal = u;
+    document.getElementById('modalPwInput').value = '';
+    document.getElementById('modalError').style.display = 'none';
+    openModal('passwordModal');
+  } else viewFile(u);
+}
+function checkModalPw() {
+  if (document.getElementById('modalPwInput').value === curModal.password) {
+    closeModal('passwordModal'); lastViewedId = curModal.id; viewFile(curModal);
+  } else {
+    document.getElementById('modalError').style.display = 'block';
+    document.getElementById('modalPwInput').value = '';
+    document.getElementById('modalPwInput').focus();
+  }
+}
+
+function viewFile(u) {
+  lastViewedId = u.id;
+  status('Просмотр: ' + u.title);
+  const isModern = currentTheme === 'modern';
+  const w = window.open('','_blank');
+  if (isModern) {
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${u.title} — MTS Paintworks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+      body{background:#0d0f14;color:#e8eaf0;font-family:'Onest',system-ui,sans-serif;font-size:13px;margin:0;padding:20px;display:flex;justify-content:center}
+      .win{background:#14171e;border:1px solid rgba(255,255,255,.07);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.6);max-width:600px;width:100%;overflow:hidden}
+      .tb{background:linear-gradient(90deg,#1e3a8a,#1e40af);padding:10px 14px;display:flex;align-items:center;gap:8px}
+      .tb span{font-weight:600;color:#fff;font-size:14px;flex:1}
+      .body{padding:16px}
+      .badge{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:#60a5fa;font-size:10px;padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+      h2{font-size:18px;margin-bottom:6px;font-weight:500}
+      .path{font-family:'Courier New',monospace;font-size:11px;background:#0d0f14;border:1px solid rgba(255,255,255,.07);padding:5px 10px;border-radius:6px;margin-bottom:10px;color:#60a5fa;display:inline-block}
+      p{font-size:13px;color:#8892a4;margin-bottom:4px}
+      img.main{max-width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.1);display:block;margin:12px 0}
+      .auth{display:flex;align-items:center;gap:10px;background:#1c2030;border:1px solid rgba(255,255,255,.07);padding:10px;border-radius:8px;margin-top:12px}
+      .ava{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.1);object-fit:cover;background:#1c2030;font-size:22px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .ava img{width:100%;height:100%;object-fit:cover}
+      .closebtn{background:#3b82f6;border:none;color:#fff;padding:8px 20px;border-radius:8px;font-size:13px;cursor:pointer;margin-top:12px;font-weight:500}
+    </style></head><body>
+    <div class="win">
+      <div class="tb"><span>🚎 ${u.title} — MTS Paintworks</span></div>
+      <div class="body">
+        <span class="badge">${u.type}</span>
+        <h2>${u.title || u.type}</h2>
+        <div class="path">paints/${u.type}${u.slug ? '/'+u.slug : ''}</div>
+        ${u.description ? `<p>${u.description}</p>` : ''}
+        <p style="color:#525c6e">Размер: ${u.size} · ${u.date}</p>
+        ${u.image ? `<img class="main" src="${u.image}" alt="">` : '<p style="color:#525c6e;margin:16px 0"><i>Превью недоступно</i></p>'}
+        <div class="auth">
+          <div class="ava">${u.avatar ? `<img src="${u.avatar}">` : '👤'}</div>
+          <div><div style="font-weight:500">${u.author}</div><div style="font-size:11px;color:#525c6e">Автор перекраски</div></div>
+        </div>
+        <button class="closebtn" onclick="window.close()">Закрыть</button>
+      </div>
+    </div></body></html>`);
+  } else {
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${u.title} — MTS Paintworks</title>
+    <style>
+      body{background:#008080;font-family:"MS Sans Serif",Tahoma,Arial,sans-serif;font-size:11px;margin:0;padding:16px}
+      .win{background:#d4d0c8;border:2px solid;border-color:#fff #808080 #808080 #fff;box-shadow:3px 3px 0 #000;max-width:580px;margin:0 auto}
+      .tb{background:#000080;padding:3px 4px;display:flex;align-items:center;gap:6px}
+      .tb span{font-weight:bold;color:#fff;font-size:11px;flex:1}
+      .body{padding:12px}
+      .badge{background:#000080;color:#fff;font-size:10px;padding:2px 8px;display:inline-block;margin-bottom:8px}
+      h2{font-size:13px;margin-bottom:4px;font-weight:bold}
+      .path{font-family:"Courier New",monospace;font-size:10px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:3px 6px;margin-bottom:8px;color:#000080;display:inline-block}
+      p{font-size:11px;color:#444;margin-bottom:4px}
+      img.main{max-width:100%;border:2px solid;border-color:#808080 #fff #fff #808080;display:block;margin:8px 0}
+      .auth{display:flex;align-items:center;gap:8px;background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080;padding:6px;margin-top:8px}
+      .ava{width:36px;height:36px;border:2px solid;border-color:#808080 #fff #fff #808080;object-fit:cover;background:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .ava img{width:100%;height:100%;object-fit:cover}
+      .closebtn{background:#d4d0c8;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:3px 16px;font-family:inherit;font-size:11px;font-weight:bold;cursor:pointer;margin-top:10px;box-shadow:1px 1px 0 #000}
+      .closebtn:active{border-color:#808080 #fff #fff #808080;box-shadow:none}
+    </style></head><body>
+    <div class="win">
+      <div class="tb"><span>📄 ${u.title} — MTS Paintworks</span></div>
+      <div class="body">
+        <span class="badge">${u.type}</span>
+        <h2>${u.title || u.type}</h2>
+        <div class="path">paints/${u.type}${u.slug ? '/'+u.slug : ''}</div>
+        ${u.description ? `<p>${u.description}</p>` : ''}
+        <p style="color:#808080">Размер: ${u.size} · ${u.date}</p>
+        ${u.image ? `<img class="main" src="${u.image}" alt="">` : '<p style="color:#808080"><i>Превью недоступно</i></p>'}
+        <div class="auth">
+          <div class="ava">${u.avatar ? `<img src="${u.avatar}">` : '👤'}</div>
+          <div><div style="font-weight:bold">${u.author}</div><div style="color:#808080">Автор перекраски</div></div>
+        </div>
+        <button class="closebtn" onclick="window.close()">Закрыть</button>
+      </div>
+    </div></body></html>`);
+  }
+}
+
+// ========== INIT ==========
+updateUrlPreview();
+renderGallery();
+checkShareParam();
+document.getElementById('statusCount').textContent = uploads.length + ' объектов';
+</script>
+</body>
+</html>
